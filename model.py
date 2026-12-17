@@ -8,7 +8,11 @@ from urllib.request import urlopen
 import numpy as np
 from onnx.reference import ReferenceEvaluator
 
+MODEL_NAME = "mosaic"
+INPUT_NAME = "input1"
+OUTPUT_NAME = "output1"
 IMAGE_SIZE = (224, 224)
+IMAGE_SHAPE = (1, 3, *IMAGE_SIZE)
 MODEL_PATH = Path(__file__).parent / "models" / "mosaic-9.onnx"
 MODEL_URL = f"https://huggingface.co/onnxmodelzoo/mosaic-9/resolve/main/{MODEL_PATH.name}"
 MODEL_SHA256 = "fa646dedade881243f8d5a2ceb7de2b93675b21fc24f7482894ac4851a9a0a47"
@@ -30,8 +34,7 @@ def load_model() -> ReferenceEvaluator:
 
 def predict(image: np.ndarray) -> np.ndarray:
     """На входе и выходе один тензор float32 в порядке N, C, H, W."""
-    expected_shape = (1, 3, *IMAGE_SIZE)
-    if image.shape != expected_shape or image.dtype != np.float32:
-        raise ValueError(f"Ожидается массив float32 размера {expected_shape}")
+    if image.shape != IMAGE_SHAPE or image.dtype != np.float32:
+        raise ValueError(f"Ожидается массив float32 размера {IMAGE_SHAPE}")
 
-    return load_model().run(None, {"input1": image})[0]
+    return load_model().run([OUTPUT_NAME], {INPUT_NAME: image})[0]
