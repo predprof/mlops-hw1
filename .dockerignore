@@ -1,0 +1,6 @@
+# В контекст сборки входят только файлы сервера.
+*
+!requirements.txt
+!model.py
+!protocol.py
+!api.py
